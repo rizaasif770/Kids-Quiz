@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Star Kids Quiz! 🌟</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Fredoka', sans-serif;
+    background: linear-gradient(135deg, #70e1f5 0%, #ffd194 100%);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .quiz-card {
+    background: white;
+    border-radius: 30px;
+    padding: 30px 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    max-width: 550px;
+    width: 100%;
+    text-align: center;
+    border: 6px solid #FFD700;
+  }
+
+  /* Scoreboard Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFF8DC;
+    padding: 12px 20px;
+    border-radius: 20px;
+    border: 3px dashed #FF8C00;
+    margin-bottom: 25px;
+  }
+
+  .score-badge {
+    font-size: 1.4em;
+    font-weight: bold;
+    color: #FF4500;
+  }
+
+  .progress-badge {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #4682B4;
+  }
+
+  /* Question Section */
+  .question-text {
+    font-size: 1.6em;
+    color: #2F4F4F;
+    margin-bottom: 25px;
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Answer Buttons */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  @media (max-width: 480px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .btn-option {
+    background-color: #4287f5;
+    color: white;
+    border: none;
+    padding: 18px 10px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #2851a3;
+    transition: transform 0.1s, background-color 0.2s;
+  }
+
+  .btn-option:hover {
+    background-color: #356ec7;
+  }
+
+  .btn-option:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #2851a3;
+  }
+
+  /* Button Feedback Colors */
+  .btn-option.correct {
+    background-color: #2ecc71 !important;
+    box-shadow: 0 6px 0 #27ae60 !important;
+  }
+
+  .btn-option.wrong {
+    background-color: #e74c3c !important;
+    box-shadow: 0 6px 0 #c0392b !important;
+  }
+
+  /* Next & Restart Buttons */
+  .btn-next, .btn-restart {
+    margin-top: 25px;
+    background-color: #ff9f43;
+    color: white;
+    border: none;
+    padding: 15px 35px;
+    font-size: 1.4em;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #e67e22;
+    display: none;
+  }
+
+  .btn-next:hover, .btn-restart:hover {
+    background-color: #ee5253;
+  }
+
+  /* Result Screen */
+  .result-title {
+    font-size: 2.2em;
+    color: #FF4500;
+  }
+
+  .trophy {
+    font-size: 5em;
+    margin: 15px 0;
+    animation: bounce 1.5s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-20px); }
+    60% { transform: translateY(-10px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <!-- Header / Scoreboard -->
+  <div class="header">
+    <div class="progress-badge" id="progress">Question 1/5</div>
+    <div class="score-badge">⭐ <span id="score">0</span> Points</div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quiz-screen">
+    <div class="question-text" id="question">Loading question...</div>
+    <div class="options-grid" id="options"></div>
+    <button class="btn-next" id="next-btn" onclick="nextQuestion()">Next Question ➔</button>
+  </div>
+
+  <!-- Final Result Screen -->
+  <div id="result-screen" style="display: none;">
+    <div class="trophy">🏆</div>
+    <div class="result-title">Awesome Job!</div>
+    <p style="font-size: 1.4em; color: #555;">
+      You scored <strong id="final-score" style="color: #FF4500;">0</strong> points out of 50!
+    </p>
+    <button class="btn-restart" style="display: inline-block;" onclick="restartQuiz()">Play Again 🔄</button>
+  </div>
+</div>
+
+<script>
+  // Simple & Fun GK Questions for Kids
+  const questions = [
+    {
+      question: "🐶 How many legs does a dog have?",
+      options: ["2", "4", "6", "8"],
+      answer: 1 // Index of correct answer
+    },
+    {
+      question: "☀️ What color is the sun?",
+      options: ["Blue", "Green", "Yellow", "Purple"],
+      answer: 2
+    },
+    {
+      question: "🍌 What animal loves to eat bananas?",
+      options: ["Monkey", "Fish", "Penguin", "Cat"],
+      answer: 0
+    },
+    {
+      question: "🌈 How many colors are in a rainbow?",
+      options: ["5", "7", "10", "12"],
+      answer: 1
+    },
+    {
+      question: "🧊 Water turned into solid ice is called what?",
+      options: ["Steam", "Ice", "Juice", "Rain"],
+      answer: 1
+    }
+  ];
+
+  let currentQuestionIndex = 0;
+  let score = 0;
+  const pointsPerQuestion = 10;
+
+  // DOM Elements
+  const questionEl = document.getElementById("question");
+  const optionsEl = document.getElementById("options");
+  const scoreEl = document.getElementById("score");
+  const progressEl = document.getElementById("progress");
+  const nextBtn = document.getElementById("next-btn");
+  const quizScreen = document.getElementById("quiz-screen");
+  const resultScreen = document.getElementById("result-screen");
+  const finalScoreEl = document.getElementById("final-score");
+
+  function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    scoreEl.textContent = score;
+    quizScreen.style.display = "block";
+    resultScreen.style.display = "none";
+    showQuestion();
+  }
+
+  function showQuestion() {
+    resetState();
+    const q = questions[currentQuestionIndex];
+    
+    // Update progress badge
+    progressEl.textContent = `Question ${currentQuestionIndex + 1}/${questions.length}`;
+    
+    // Render question text
+    questionEl.textContent = q.question;
+
+    // Render option buttons
+    q.options.forEach((optionText, index) => {
+      const button = document.createElement("button");
+      button.textContent = optionText;
+      button.classList.add("btn-option");
+      button.addEventListener("click", () => selectOption(button, index));
+      optionsEl.appendChild(button);
+    });
+  }
+
+  function resetState() {
+    nextBtn.style.display = "none";
+    optionsEl.innerHTML = "";
+  }
+
+  function selectOption(selectedBtn, selectedIndex) {
+    const q = questions[currentQuestionIndex];
+    const buttons = optionsEl.children;
+
+    // Disable all options after picking
+    for (let btn of buttons) {
+      btn.disabled = true;
+    }
+
+    // Check if answer is correct
+    if (selectedIndex === q.answer) {
+      selectedBtn.classList.add("correct");
+      score += pointsPerQuestion;
+      scoreEl.textContent = score;
+    } else {
+      selectedBtn.classList.add("wrong");
+      // Highlight the correct answer so kids learn
+      buttons[q.answer].classList.add("correct");
+    }
+
+    // Show Next or Finish Button
+    if (currentQuestionIndex < questions.length - 1) {
+      nextBtn.style.display = "inline-block";
+    } else {
+      nextBtn.textContent = "See Final Score! 🎉";
+      nextBtn.style.display = "inline-block";
+    }
+  }
+
+  function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+      nextBtn.textContent = "Next Question ➔";
+      showQuestion();
+    } else {
+      showResults();
+    }
+  }
+
+  function showResults() {
+    quizScreen.style.display = "none";
+    resultScreen.style.display = "block";
+    const maxScore = questions.length * pointsPerQuestion;
+    finalScoreEl.textContent = `${score} / ${maxScore}`;
+  }
+
+  function restartQuiz() {
+    nextBtn.textContent = "Next Question ➔";
+    startQuiz();
+  }
+
+  // Initialize on page load
+  startQuiz();
+</script>
+
+</body>
+</html>
